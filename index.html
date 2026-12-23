@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){var R="https://raw.githubusercontent.com/brandoniagustin/",W=["https://datos.mercadocontado.com.ar/","https://datos-mercadocontado.brandoniagustin-419.workers.dev/"],f=window.fetch.bind(window);window.fetch=function(u,o){var s=typeof u==="string"?u:"";if(s.indexOf(R)!==0)return f(u,o);var p=s.slice(R.length),q=p.indexOf("?"),a=q<0?p:p.slice(0,q),b=q<0?"":p.slice(q);var i=0;function ir(){if(i>=W.length)return f(u,o);var w=W[i++];return f(w+a+b,o).then(function(r){if(r.ok||r.status===404)return r;throw 0}).catch(ir)}return ir()}})()</script>
+<script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Contado · ¿Dónde pongo los pesos?</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Compará caución, plazo fijo, LECAPs y FCI money market contra la inflación y el dólar MEP: cuántos pesos tenés al final. Gratis.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Mercado Contado">
+<meta property="og:title" content="Mercado Contado · ¿Dónde pongo los pesos?">
+<meta property="og:description" content="Compará caución, plazo fijo, LECAPs y FCI money market con las tasas de hoy, contra la inflación esperada y el dólar MEP.">
+<meta property="og:url" content="https://mercadocontado.com.ar/Pesos/">
+<meta property="og:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mercado Contado · ¿Dónde pongo los pesos?">
+<meta name="twitter:description" content="Compará caución, plazo fijo, LECAPs y FCI money market con las tasas de hoy, contra la inflación esperada y el dólar MEP.">
+<meta name="twitter:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
+
+<style>
+  :root{--bg:#0d1117;--panel:#151b23;--panel2:#1b222c;--line:#2a333f;--txt:#e6edf3;--mut:#8b97a6;--up:#2fbf71;--down:#f0616d;--acc:#d6a84b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 28px 18px;border-bottom:1px solid var(--line)}
+  .tit{display:flex;align-items:baseline;flex-wrap:wrap;gap:0}
+  h1{margin:0;font-size:24px;letter-spacing:.2px}
+  header .sub{color:var(--mut);font-size:14px;margin-left:10px}
+  header .hora{color:var(--mut);font-size:13px}
+  header .hora b{color:var(--txt)}
+  main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:22px 28px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .cab{display:flex;align-items:center;justify-content:flex-start;gap:10px;position:relative;min-height:26px;padding-right:96px}
+  .cab .ico{font-size:22px;line-height:1}
+  .cab h2{margin:0;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--txt)}
+  .cab .est{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+  .est.ab .dot{background:var(--up)} .est.ce .dot{background:var(--down)}
+  .desc{color:var(--mut);font-size:12.5px;margin:-4px 0 0}
+  .filas{display:flex;flex-direction:column;gap:2px}
+  .fila{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--row)}
+  .fila:last-child{border-bottom:0}
+  .fila .n{color:var(--mut);font-size:13px}
+  .fila .v{font-size:20px;font-weight:700}
+  .fila .p{font-size:13px;font-weight:600;min-width:72px;text-align:right}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
+  .subt{margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .fila.ch{padding:4px 0}.fila.ch .v{font-size:15px}
+  #f-podcast audio{width:100%;margin-top:6px}
+  #f-podcast .tit{font-weight:700;font-size:15px}
+  .top5 div{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--row);font-size:13.5px} .top5 div:last-child{border-bottom:0}
+  .top5 .pos{color:var(--mut);font-size:12px;width:12px} .top5 .nom{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top5 b{font-weight:700}
+  .fila.rp{padding:9px 0 11px} .fila.rp .n{font-size:15px;font-weight:700;color:var(--txt)} .fila.rp .v{font-size:30px;font-weight:800} .fila.rp .p{font-size:14px}
+  /* Bonos más compacta: TIR y precio en la misma línea, filas más bajas */
+  #c-bonos .fila{padding:5px 0} #c-bonos .fila .v{font-size:18px} #c-bonos .fila.rp{padding:6px 0 8px} #c-bonos .fila.rp .v{font-size:28px}
+  #c-bonos .subt{margin-top:6px}
+  #c-podcast{align-self:start}
+  /* tira móvil de hechos relevantes (dividendos, balances y recompras) en la tarjeta de Merval */
+  .hr-box{margin-top:auto} .hr-box:not([hidden]) + .pie{margin-top:0}
+  .hr-tira{overflow:hidden;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel2,rgba(255,255,255,.03));padding:9px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .hr-pista{display:inline-flex;white-space:nowrap;animation:hrCorrer var(--dur,60s) linear infinite}
+  .hr-tira:hover .hr-pista{animation-play-state:paused}
+  .hr-pista a{margin-right:34px;color:var(--txt);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+  .hr-pista a:hover span.t{text-decoration:underline}
+  .hr-pista b{font-weight:800} .hr-pista small{color:var(--mut)}
+  .hr-chip{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--mut)}
+  .hr-chip.hoy{background:rgba(47,191,113,.16);color:var(--up)} .hr-chip.res{background:rgba(116,172,223,.18);color:#74acdf} .hr-chip.prox{background:rgba(214,168,75,.16);color:#d6a84b}
+  .hr-chip.div{background:rgba(47,191,113,.16);color:var(--up)} .hr-chip.bal{background:rgba(116,172,223,.18);color:#74acdf} .hr-chip.rec{background:rgba(214,168,75,.16);color:#d6a84b}
+  @keyframes hrCorrer{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .tes-tira{margin:2px 0 4px}
+  .agenda{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:0 0 2px}
+  .agenda[hidden]{display:none}
+  .agenda-lbl{flex:none;font-size:11px;font-weight:800;letter-spacing:.12em;color:#d6a84b}
+  .agenda .hr-tira{flex:1;min-width:0}
+  .agenda .hr-pista span.it{margin-right:34px;font-size:13px;display:inline-flex;align-items:center;gap:7px;color:var(--txt)}
+  .hr-chip.dato{background:rgba(116,172,223,.18);color:#74acdf}
+  @media (max-width:600px){ .agenda-lbl .tx{display:none} }
+  @media (prefers-reduced-motion:reduce){ .hr-pista{animation:none} .hr-tira{overflow-x:auto} }
+  .tir2{display:grid;grid-template-columns:auto 1fr 1fr auto;column-gap:14px;align-items:stretch;margin-top:4px}
+  .tir2 > span{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px}
+  .tir2 .h{font-size:11px;color:var(--mut);text-align:right} .tir2 .y{color:var(--mut);font-size:13px}
+  .tir2 > span{text-align:right;padding:5px 0;border-bottom:1px solid var(--row)} .tir2 > span:nth-child(-n+4){border-bottom:0;padding:0 0 2px;justify-content:flex-end}
+  .tir2 b{font-size:15.5px;font-weight:700} .tir2 small{color:var(--mut);font-size:11px} .tir2 .y{text-align:left;justify-content:flex-start}
+  #f-podcast .ep{display:flex;gap:14px;align-items:center}
+  #f-podcast .ep img{width:130px;height:130px;border-radius:10px;flex:none;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .mov{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:2px}
+  .mov h4{margin:2px 0 2px;font-size:11px;font-weight:600;color:var(--mut)}
+  .mov div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--row);font-size:13.5px}
+  .mov div:last-child{border-bottom:0} .mov b{font-weight:700}
+  .spark{width:100%;height:56px;display:block}
+  .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+  .pie small{color:var(--mut);font-size:11.5px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:var(--acc);color:#0b1220;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+  .btn:hover{filter:brightness(1.08)}
+  .vacio{color:var(--mut);font-size:13px;padding:10px 0}
+  footer{color:var(--mut);font-size:12px;padding:6px 28px 28px;line-height:1.6}
+  footer a{color:var(--mut)}
+  @media (max-width:1300px){ main{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:1000px){ main{grid-template-columns:1fr;padding:16px} header{padding:18px 16px 14px} header .sub{display:block;margin:4px 0 0} footer{padding:6px 16px 24px} }
+</style>
+<style id="tema-dia-noche">
+:root{--line2:#3a4656;--row:#212935;--hover:#18202a;--track:#1f2731;--deep:#111720;--hi:#fff;--txt2:#c9d1d9;--tip:#0d1117f2;--soft:#ffffff0d;--chip:#232b36;
+ --tint-up:#1f3a2b;--tint-down:#3a1f24;--tint-usd:#123a3c;--tint-dl:#3a3018;--t-gold:#e9cf98;--t-up2:#5fd395;--t-blue2:#8fb0f5;--t-red2:#e58b89;color-scheme:dark}
+:root[data-tema=dia]{--bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#d9dee5;--txt:#1b2129;--mut:#5d6878;--up:#15803d;--down:#c62f3a;--acc:#b7861b;
+ --line2:#c3cad3;--row:#e6e9ee;--hover:#f0f3f7;--track:#e4e8ee;--deep:#f7f9fb;--hi:#0f1720;--txt2:#38424f;--tip:#fffffff5;--soft:#0000000a;--chip:#e9edf2;
+ --tint-up:#dcf3e4;--tint-down:#fbe1e3;--tint-usd:#d8f1f2;--tint-dl:#f6ecd2;--t-gold:#8a6414;--t-up2:#15803d;--t-blue2:#2f5fd0;--t-red2:#b4232f;color-scheme:light}
+:root[data-tema=dia] body{background:var(--bg);color:var(--txt)}
+:root[data-tema=dia] [style*="box-shadow"],:root[data-tema=dia] .tip{box-shadow:0 6px 24px rgba(20,30,45,.14)!important}
+[stroke="var(--line2)"]{stroke:var(--line2)}[stroke="var(--mut)"]{stroke:var(--mut)}[stroke="var(--row)"]{stroke:var(--row)}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+<style id="cabecera-argy">
+/* cabecera común del sitio (mismo estilo que FCI) */
+:root{--acab-hi:#fff;--acab-mut:#8b97a6;--acab-txt:#e6edf3;--acab-line:#2a333f;--acab-cel:#74acdf;--acab-sombra:0 2px 10px rgba(13,17,23,.85),0 0 2px rgba(13,17,23,.9)}
+:root[data-tema=dia]{--acab-hi:#0f1720;--acab-mut:#5d6878;--acab-txt:#1b2129;--acab-line:#d9dee5;--acab-cel:#3f7fbf;--acab-sombra:none}
+.acab{position:relative;padding:12px 28px 10px;border-bottom:1px solid var(--acab-line);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.14),transparent 65%)}
+:root[data-tema=dia] .acab{background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%)}
+.acab .acab-tit,.acab .acab-der{position:relative;z-index:1}
+.acab-tit{display:flex;flex-direction:column;align-items:center}
+.acab h1.acab-h,.acab-tit h1.acab-h{margin:0;padding:0;display:flex;flex-direction:column;align-items:center;font-weight:400;font-size:inherit;line-height:normal;letter-spacing:normal;text-transform:none;gap:0;border:0;background:none}
+.acab-h .t-k{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:var(--acab-cel);letter-spacing:.02em;text-shadow:var(--acab-sombra)}
+.acab-h .t-m{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em;line-height:1.05;color:var(--acab-hi);text-shadow:var(--acab-sombra)}
+.acab-h .t-s{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.5em;margin:4px 0 0 .5em;color:var(--acab-cel);text-shadow:var(--acab-sombra)}
+.acab-bandera{display:flex;width:120px;height:4px;margin-top:8px;border-radius:3px;overflow:hidden}
+.acab-bandera b{flex:1;background:#74acdf} .acab-bandera b:nth-child(2){background:#fff}
+:root[data-tema=dia] .acab-bandera b:nth-child(2){background:#e6eaf0}
+.acab-der{color:var(--acab-mut);font-size:12.5px;text-align:right;position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.acab-der b{color:var(--acab-txt)}
+.acab-izq{position:absolute;left:28px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:12px;color:var(--acab-mut)}
+.acab-izq .redes{display:flex;align-items:center;gap:6px}
+.acab-izq .redes .lbl{margin-right:2px;letter-spacing:.04em}
+.acab-izq .redes a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);color:var(--acab-txt);text-decoration:none;transition:background .15s}
+.acab-izq .redes a:hover{background:var(--hover)}
+.acab-izq .pod{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);color:var(--acab-txt);text-decoration:none;font-weight:600;white-space:nowrap}
+.acab-izq .pod.hoy{border-color:#1DB954;background:rgba(29,185,84,.12)}
+.acab-izq .pod:hover{background:var(--hover)}
+.acab-izq .pod small{color:var(--acab-mut);font-weight:500}
+@media (max-width:1500px){.acab-izq .redes .lbl{display:none}.acab-izq .pod:not(.hoy){display:none}.acab-izq .pod>span{display:none}.acab-izq .pod{padding:4px;gap:0}.acab-izq{flex-direction:row;gap:6px}.acab-izq .pod.hoy::after{content:"HOY";font-size:10px;font-weight:800;color:#1DB954;margin:0 4px 0 6px}}
+@media (max-width:1200px){.acab .acab-izq{position:static;transform:none;justify-content:center;margin:6px 0 2px}}
+@media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
+  .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+<style id="panel-titulo">
+/* el subtítulo del Panel es largo: con menos de 1400 px el "Actualizado" pasa abajo del título para no pisarlo */
+.acab-h .t-s{letter-spacing:.38em}
+@media (max-width:1400px){ .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+<style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
+<style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}</style>
+<style>.acab .acab-der{position:absolute!important;right:28px;top:50%!important;transform:translateY(-50%)!important;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+@media (max-width:1200px){.acab .acab-der{position:static!important;transform:none!important;align-items:center;text-align:center;margin-top:6px}}
+.cab-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);color:var(--acab-txt);font-weight:600;font-size:12px;letter-spacing:.4px}
+.cab-dot{width:8px;height:8px;border-radius:50%;background:#d6a84b}
+.cab-pill.vivo .cab-dot{background:#2fbf71;animation:cabPulso 1.8s infinite}
+@keyframes cabPulso{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}</style>
+</head>
+<style id="pesos">
+main.ps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ps-sim,.ps-ancho{grid-column:1/-1}
+.ps-in{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
+.ps-campo{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.ps-monto{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.ps-monto i{font-style:normal;color:var(--mut);font-size:18px}
+.ps-monto input{background:none;border:0;outline:0;color:var(--txt);font:700 22px system-ui,sans-serif;width:190px;font-variant-numeric:tabular-nums}
+.ps-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-transform:none;letter-spacing:0}
+.ps-chips button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.ps-chips button.on{background:var(--acc);border-color:var(--acc);color:#1a1405;font-weight:700}
+.ps-otro{font-size:13px;color:var(--mut)} .ps-otro input{width:64px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:5px 8px;font-size:13px}
+.ps-infl{font-size:13px;color:var(--mut);padding:8px 12px;border-radius:10px;background:rgba(214,168,75,.08);border:1px solid rgba(214,168,75,.25)}
+.ps-infl b{color:var(--txt)}
+.ps-res{display:flex;flex-direction:column;gap:8px}
+.ps-op{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ps-op.mejor{border-color:var(--acc);box-shadow:0 0 0 1px rgba(214,168,75,.35) inset}
+.ps-op .nom{font-weight:700;font-size:15px} .ps-op .det{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+.ps-op .tasa{font-size:13px;color:var(--mut)} .ps-op .tasa b{color:var(--txt);font-size:15px}
+.ps-op .fin{text-align:right} .ps-op .fin b{font-size:20px} .ps-op .fin small{display:block;font-size:12px}
+.ps-op .barra{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ps-op .barra i{display:block;height:100%;background:var(--up);border-radius:3px}
+.ps-op .barra i.pierde{background:var(--down)}
+.ps-op.na{opacity:.55}
+.ps-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.ps-tag.gana{background:rgba(47,191,113,.15);color:var(--up)} .ps-tag.pierde{background:rgba(240,97,109,.15);color:var(--down)} .ps-tag.top{background:rgba(214,168,75,.18);color:var(--acc)}
+.ps-nota{font-size:12px;color:var(--mut);margin:0}
+.ps-tabla{overflow-x:auto}
+.ps-tabla table{width:100%;border-collapse:collapse;font-size:13px}
+.ps-tabla th{text-align:right;color:var(--mut);font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ps-tabla th:first-child,.ps-tabla td:first-child{text-align:left}
+.ps-tabla td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--row);white-space:nowrap}
+.ps-tabla td:first-child{white-space:normal}
+.ps-tabla tr.sel td{background:rgba(214,168,75,.09)}
+.ps-tabla .mas{display:block;margin:8px auto 0;background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer}
+.ps-como{margin:0;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.6} .ps-como b{color:var(--txt)} .ps-como a{color:var(--acc)}
+.vacio{color:var(--mut);font-size:13px;padding:8px 0}
+@media (max-width:900px){ main.ps{grid-template-columns:minmax(0,1fr)}
+  .ps-op{grid-template-columns:minmax(0,1fr) auto} .ps-op .tasa{grid-column:1/2;grid-row:2} .ps-op .fin{grid-row:1/3;grid-column:2}
+  .ps-monto input{width:150px;font-size:20px} }
+.ps-dolar{background:rgba(116,172,223,.08);border-color:rgba(116,172,223,.28)}
+.ps-op .emp{grid-column:1/-1;font-size:12px;color:var(--mut);margin-top:-2px} .ps-op .emp b{color:var(--txt)}
+.ps-graf{position:relative} .ps-graf svg{width:100%;height:auto;display:block}
+.ps-tip{position:absolute;display:none;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ps-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut)} .ps-ley span{display:inline-flex;align-items:center;gap:6px} .ps-ley i{width:12px;height:12px;border-radius:50%;display:inline-block} .ps-ley i.lin{height:0;width:18px;border-radius:0;border-top:2px dashed}
+</style>
+</head>
+<body>
+<div class="acab">
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">PESOS</span><span class="t-s">¿DÓNDE PONGO LOS PESOS? · CAUCIÓN · PLAZO FIJO · LECAP · FCI</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
+  <div class="acab-der"><span id="cab-pill" class="cab-pill"><span class="cab-dot"></span><span id="cab-pilltxt">CARGANDO</span></span><span>Datos al <b id="cab-tick">–</b></span></div>
+</div>
+
+<main class="ps">
+  <section class="card ps-sim" id="simulador">
+    <div class="cab"><span class="ico">🧮</span><h2>¿Dónde pongo los pesos?</h2></div>
+    <p class="desc">Elegí cuánto y por cuánto tiempo. Comparamos cuántos pesos tendrías al final con cada alternativa, con las tasas de hoy, y si le ganan a la inflación esperada.</p>
+    <div class="ps-in">
+      <label class="ps-campo"><span>Monto</span><span class="ps-monto"><i>$</i><input id="monto" inputmode="numeric" autocomplete="off" value="1.000.000"></span></label>
+      <div class="ps-campo"><span>Plazo</span>
+        <div class="ps-chips" id="plazos"><button data-d="7">7 días</button><button data-d="14">14 días</button><button data-d="30" class="on">30 días</button><button data-d="60">60 días</button><button data-d="90">90 días</button><button data-d="180">6 meses</button><button data-d="365">1 año</button>
+          <label class="ps-otro">otro: <input id="dias" inputmode="numeric" autocomplete="off" placeholder="días"></label></div>
+      </div>
+    </div>
+    <div id="infl" class="ps-infl"></div>
+    <div id="dolar" class="ps-infl ps-dolar"></div>
+    <div id="res" class="ps-res"><div class="vacio">Cargando tasas…</div></div>
+    <p class="ps-nota">Montos brutos: no incluyen comisiones del broker, derechos de mercado ni impuestos. La caución y el FCI suponen que la tasa de hoy se mantiene durante todo el plazo; la LECAP y el plazo fijo tienen la tasa fija desde el inicio.</p>
+  </section>
+
+  <section class="card ps-ancho" id="c-curva">
+    <div class="cab"><span class="ico">📈</span><h2>Tasa según el plazo</h2></div>
+    <p class="desc">Tasa nominal anual de cada alternativa según los días. Pasá el mouse por un punto para ver el detalle.</p>
+    <div class="ps-graf"><svg id="svg-curva" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMid meet"></svg><div class="ps-tip" id="tip-curva"></div></div>
+    <div class="ps-ley" id="ley-curva"></div>
+  </section>
+
+  <section class="card" id="c-pf">
+    <div class="cab"><span class="ico">🏦</span><h2>Plazo fijo por banco</h2></div>
+    <p class="desc" id="d-pf">Tasa nominal anual para el plazo y el monto elegidos · BCRA vía ArgentinaDatos</p>
+    <div class="ps-tabla" id="t-pf"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <section class="card" id="c-lecap">
+    <div class="cab"><span class="ico">📜</span><h2>LECAPs y BONCAPs</h2></div>
+    <p class="desc">Letras y bonos del Tesoro a tasa fija · precio de BYMA (liquidación 24 hs)</p>
+    <div class="ps-tabla" id="t-lecap"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <section class="card" id="c-cau">
+    <div class="cab"><span class="ico">🔁</span><h2>Cauciones en pesos</h2></div>
+    <p class="desc">Tasa promedio del día por plazo (colocadora) · BYMA</p>
+    <div class="ps-tabla" id="t-cau"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <section class="card" id="c-fci">
+    <div class="cab"><span class="ico">💧</span><h2>FCI money market</h2></div>
+    <p class="desc">Los 10 fondos más grandes · rendimiento del último día, anualizado · CAFCI vía ArgentinaDatos</p>
+    <div class="ps-tabla" id="t-fci"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <section class="card ps-ancho" id="c-como">
+    <div class="cab"><span class="ico">📘</span><h2>Cómo se calcula</h2></div>
+    <ul class="ps-como">
+      <li><b>Caución:</b> si hay una caución de BYMA con un plazo parecido al elegido, se usa su tasa promedio del día; si no, la caución más corta renovada todos los días a la tasa de hoy.</li>
+      <li><b>Plazo fijo:</b> la tasa que informa cada banco al BCRA para ese plazo y monto. Si el banco solo informa la de 30 días, se supone que se renueva cada 30 días. Mínimo 30 días.</li>
+      <li><b>LECAP / BONCAP:</b> la letra que vence más cerca del plazo elegido; si ninguna vence cerca, la curva de tasa fija estimada para ese plazo (el mismo cálculo que la solapa Bonos).</li>
+      <li><b>FCI money market:</b> la mediana de los 10 fondos más grandes en pesos, con el rendimiento del último día anualizado. Rescate inmediato, pero la tasa cambia todos los días.</li>
+      <li><b>Contra el dólar:</b> para cada alternativa se calcula hasta qué valor puede subir el dólar MEP durante el plazo: si al final lo supera, comprar dólares hoy hubiera rendido más que quedarse en pesos. El MEP de hoy sale del AL30 contra el AL30D en BYMA.</li>
+      <li><b>Inflación esperada:</b> la del Relevamiento de Expectativas de Mercado (REM) del BCRA para los próximos 12 meses, llevada al plazo elegido. La inflación implícita en los bonos está en la solapa <a href="/Bonos/">Bonos</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Los datos de mercado tienen unos 20 minutos de demora.
+  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, BCRA, Secretaría de Finanzas, CAFCI y ArgentinaDatos.</div>
+</footer>
+
+<script>
+(() => {   // todo encapsulado: no choca con los scripts comunes del sitio
+const $ = s => document.querySelector(s);
+const BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/";
+const BCRA = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/";
+const AD = "https://api.argentinadatos.com/v1/finanzas/";
+const hoyAR = () => new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
+const fmt = (v, d=2) => v==null || isNaN(v) ? "—" : Number(v).toLocaleString("es-AR",{minimumFractionDigits:d, maximumFractionDigits:d});
+const pesos = v => "$ " + fmt(v, 0);
+const dol = v => "$ " + fmt(v, 2);   // precios del dólar, con centavos
+const fd = f => f ? f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(2,4) : "—";
+const dd = f => f ? f.slice(8,10)+"/"+f.slice(5,7) : "";
+const tea = tna => (Math.pow(1 + tna/100/365, 365) - 1) * 100;          // TNA capitalizable a diario -> TEA
+const tnaDeTea = t => (Math.pow(1 + t/100, 1/365) - 1) * 365 * 100;
+function liquidacion(){ const d=new Date(hoyAR()+"T12:00:00"); do{ d.setDate(d.getDate()+1); } while(d.getDay()===0||d.getDay()===6); return d.toISOString().slice(0,10); }
+const meses30=(a,b)=>{ const [y1,m1,d1]=a.split("-").map(Number), [y2,m2,d2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1)+(Math.min(d2,30)-Math.min(d1,30))/30; };
+const conPrecio = q => q && (q.trade||q.closingPrice||q.previousClosingPrice) > 0;
+async function bymaLista(ep, T){ const out=[]; for(let pg=1;pg<=4;pg++){ const j=await fetch(BYMA+ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({excludeZeroPxAndQty:false,T2:false,T1:T!=="T0",T0:T==="T0",page_number:pg})}).then(r=>r.json()).catch(()=>({}));
+  const d = Array.isArray(j) ? j : (j.data||[]); out.push(...d); if(Array.isArray(j) || !j.content || pg>=(j.content.page_count||1)) break; } return out; }
+async function ficha(s){ const j=await fetch(BYMA+"bnown/fichatecnica/especies/general",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({symbol:s,"Content-Type":"application/json"})}).then(r=>r.json()).catch(()=>({})); return (j.data||[])[0]||{}; }
+const jget = u => fetch(u).then(r=>r.ok ? r.json() : null).catch(()=>null);
+function ajusteLogDias(P, campo){ const n=P.length; if(n<2) return null; const X=P.map(p=>Math.log(p.dias)), Y=P.map(p=>p[campo]);
+  const mx=X.reduce((a,b)=>a+b)/n, my=Y.reduce((a,b)=>a+b)/n, sxx=X.reduce((s,x)=>s+(x-mx)**2,0); if(!sxx) return null;
+  const b=X.reduce((s,x,i)=>s+(x-mx)*(Y[i]-my),0)/sxx; return d => my + b*(Math.log(d)-mx); }
+
+const D = { foto:null };   // todo lo que se baja una vez
+
+// ---------- LECAP / BONCAP: mismo cálculo que la solapa Bonos
+async function lecaps(){
+  const liq = liquidacion();
+  let [letras, bonos] = await Promise.all([bymaLista("lebacs"), bymaLista("public-bonds")]);
+  const esTF = s => /^(S\d\d[A-Z]\d|T\d\d[A-Z]\d)$/.test(s);
+  if(![...letras,...bonos].some(x=>x.denominationCcy==="ARS" && conPrecio(x) && esTF(x.symbol))){
+    const F = await jget("/Podcast/data/byma_cierre.json?v="+Date.now());
+    letras = F ? (F.letras||[]) : []; bonos = F ? (F.bonos||[]) : []; if(F) D.foto = F.fecha;
+  }
+  // dólar MEP de hoy: AL30 en pesos contra AL30D en dólares
+  const px = sym => { const q = bonos.find(x => x.symbol===sym && conPrecio(x)); return q && (q.trade||q.closingPrice||q.previousClosingPrice); };
+  const al30 = px("AL30"), al30d = px("AL30D"); if(al30 && al30d) D.mep = al30/al30d;
+  const tes = await jget("/Licitaciones/data/tesoro.json?v="+Date.now()) || {};
+  const liqDe = f => { const l=(tes.llamados||[]).find(x=>x.licitacion===f); return l && l.liquidacion; };
+  const em = (tes.resultados||[]).flatMap(r=>r.instrumentos.filter(i=>i.estado==="nuevo" && i.tipo==="Tasa fija").map(i=>({...i, emis:liqDe(r.fecha)})));
+  const out = [], vistos = new Set();
+  for(const q of [...letras,...bonos].filter(x=>x.denominationCcy==="ARS" && x.maturityDate>liq && esTF(x.symbol))){
+    if(vistos.has(q.symbol)) continue; vistos.add(q.symbol);
+    const precio = q.trade||q.closingPrice||q.previousClosingPrice; if(!precio) continue;
+    const venc = q.maturityDate.slice(0,10), dias = Math.round((new Date(venc)-new Date(liq))/864e5); if(dias<=0) continue;
+    const e = em.find(i=>i.ticker===q.symbol) || em.find(i=>!i.ticker && i.vencimiento===venc);
+    let tem = e && e.tem!=null ? e.tem/100 : e && e.tirea!=null ? Math.pow(1+e.tirea/100,1/12)-1 : null, emis = e && e.emis;
+    if(tem==null || !emis){ const f=await ficha(q.symbol); emis = emis || (f.fechaEmision||"").slice(0,10); const m=(f.interes||"").match(/([\d]+[.,]?[\d]*)\s*%/); if(m) tem=+m[1].replace(",",".")/100; }
+    if(tem==null || !emis) continue;
+    const pago = 100*Math.pow(1+tem, meses30(emis, venc)), g = pago/precio;
+    out.push({s:q.symbol, clase:/^S/.test(q.symbol)?"LECAP":"BONCAP", venc, dias, precio, vol:q.volumeAmount,
+      tna:(g-1)*365/dias*100, tem_m:(Math.pow(g,30/dias)-1)*100, tirea:(Math.pow(g,365/dias)-1)*100});
+  }
+  out.sort((a,b)=>a.dias-b.dias);
+  // descarta precios sin sentido (TIREA fuera de rango) antes de ajustar la curva
+  D.tf = out.filter(p => p.tirea > 0 && p.tirea < 300);
+  D.ftf = ajusteLogDias(D.tf, "tirea");
+  D.liq = liq;
+}
+
+// ---------- cauciones (BYMA, contado inmediato)
+async function cauciones(){
+  let L = await bymaLista("cauciones", "T0");
+  const ok = x => x.denominationCcy==="ARS" && (x.volumeAmount||0)>0 && (x.closingPrice||x.vwap)>0 && x.maturityDate;
+  let c = L.filter(ok), base = hoyAR();
+  if(!c.length){ const F = await jget("/Podcast/data/byma_cierre.json?v="+Date.now()); if(F && F.cauciones){ c = F.cauciones.filter(ok); base = F.fecha; D.foto = D.foto || F.fecha; } }
+  const pct = t => t < 2 ? t*100 : t;      // BYMA a veces informa la tasa como fracción
+  const por = new Map();
+  c.forEach(x => { const d = Math.round((new Date(x.maturityDate.slice(0,10)) - new Date(base))/864e5); if(d<=0) return;
+    const p = por.get(d) || {dias:d, monto:0, suma:0}; const t = pct(x.vwap||x.closingPrice); p.monto += x.volumeAmount; p.suma += t*x.volumeAmount; por.set(d, p); });
+  D.cau = [...por.values()].map(p=>({dias:p.dias, tna:p.suma/p.monto, monto:p.monto})).sort((a,b)=>a.dias-b.dias);
+}
+
+// ---------- plazo fijo por banco
+async function plazoFijo(){
+  D.pf = await jget(AD+"tasas/plazoFijo");
+  if(!Array.isArray(D.pf) || !D.pf.length){   // ArgentinaDatos no responde: copia propia del último día
+    const R = await jget("/Podcast/data/plazofijo.json?v="+Date.now());
+    D.pf = R && R.datos || []; if(D.pf.length) D.copiaPF = R.actualizado;
+  }
+}
+
+// ---------- FCI money market (último día contra el anterior)
+async function fci(){
+  let [u, p] = await Promise.all([jget(AD+"fci/mercadoDinero/ultimo"), jget(AD+"fci/mercadoDinero/penultimo")]);
+  if(!Array.isArray(u) || !Array.isArray(p) || !u.length){   // ArgentinaDatos no responde: copia propia del último día
+    const R = await jget("/Podcast/data/fci_mm.json?v="+Date.now());
+    if(R){ u = R.ultimo; p = R.penultimo; D.copiaFCI = R.actualizado; }
+  }
+  if(!Array.isArray(u) || !Array.isArray(p)){ D.fci = []; return; }
+  const ant = new Map(p.map(x=>[x.fondo, x]));
+  D.fci = u.filter(x => !/d[oó]lar|usd|u\$s/i.test(x.fondo) && x.vcp>0 && x.patrimonio>0 && ant.has(x.fondo))
+    .map(x => { const a = ant.get(x.fondo), dd = Math.round((new Date(x.fecha)-new Date(a.fecha))/864e5);
+      return dd>0 && a.vcp>0 ? {fondo:x.fondo, patrimonio:x.patrimonio, fecha:x.fecha, tna:(x.vcp/a.vcp-1)*365/dd*100} : null; })
+    .filter(x => x && x.tna>0 && x.tna<150).sort((a,b)=>b.patrimonio-a.patrimonio).slice(0,10);
+}
+
+// ---------- inflación esperada (REM, 12 meses) y último IPC
+async function inflacion(){
+  const j = await jget(BCRA+"29?limit=1"); const r = j && j.results && j.results[0] && j.results[0].detalle && j.results[0].detalle[0];
+  D.rem = r ? {valor:+r.valor, fecha:r.fecha} : null;
+}
+
+// ---------- el comparador
+const estado = { monto:1000000, dias:30 };
+function mediana(a){ const s=[...a].sort((x,y)=>x-y), n=s.length; return n ? (n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2) : null; }
+
+function tasaPF(banco, dias, monto){
+  // tasa para el plazo y el monto; si el banco no informa ese plazo, la de 30 días renovada
+  const t = (banco.tasas||[]).filter(x => (x.plazoMinDias??0)<=dias && dias<=(x.plazoMaxDias??1e9) && (x.montoMinimo??0)<=monto && monto<=(x.montoMaximo??1e18));
+  if(t.length) return {tna:Math.max(...t.map(x=>x.tna))*100, renueva:false};
+  const t30 = (banco.tasas||[]).filter(x => (x.plazoMinDias??0)<=30 && 30<=(x.plazoMaxDias??1e9) && (x.montoMinimo??0)<=monto && monto<=(x.montoMaximo??1e18));
+  const base = t30.length ? Math.max(...t30.map(x=>x.tna)) : banco.tnaClientes;
+  return base ? {tna:base*100, renueva:dias!==30} : null;
+}
+const finalPF = (monto, tna, dias, renueva) => renueva ? monto*Math.pow(1+tna/100*30/365, dias/30) : monto*(1+tna/100*dias/365);
+const SIGLAS = new Set(["CMF","BICA","ICBC","BBVA","HSBC","BST","VOII","BNA","BACS","BIND","BHI"]);
+const nomBanco = s => s.replace(/^BANCO\s+(DE\s+LA\s+|DE\s+)?/i,"").replace(/\s+(S\.?A\.?U?\.?|ARGENTINA S\.A\.)$/i,"").replace(/\s+S\.A\.?$/i,"")
+  .toLowerCase().replace(/(^|\s|\()\S/g, c=>c.toUpperCase()).replace(/\bY\b/g,"y").replace(/\bDe\b/g,"de").replace(/\bDel\b/g,"del").replace(/\bLa\b/g,"la").replace(/\b\w+\b/g, w => SIGLAS.has(w.toUpperCase()) ? w.toUpperCase() : w);
+
+function opciones(){
+  const {monto, dias} = estado, O = [];
+  // caución
+  if(D.cau && D.cau.length){
+    const cerca = D.cau.filter(c => c.dias>1 && c.monto >= 50e6 && Math.abs(c.dias-dias) <= Math.max(2, dias*0.15)).sort((a,b)=>Math.abs(a.dias-dias)-Math.abs(b.dias-dias))[0];
+    const corta = D.cau[0];
+    if(cerca) O.push({nom:"Caución colocadora", det:`a ${cerca.dias} días · tasa promedio de BYMA hoy`, tna:cerca.tna, fin:monto*(1+cerca.tna/100*dias/365)});
+    else O.push({nom:"Caución colocadora", det:`a ${corta.dias} ${corta.dias===1?"día":"días"}, renovada a la tasa de hoy`, tna:corta.tna, fin:monto*Math.pow(1+corta.tna/100*corta.dias/365, dias/corta.dias)});
+  }
+  // plazo fijo
+  if(D.pf && D.pf.length){
+    if(dias < 30) O.push({nom:"Plazo fijo", det:"el plazo mínimo es de 30 días", na:true});
+    else {
+      const L = D.pf.map(b => { const t = tasaPF(b, dias, monto); return t ? {b, ...t, fin:finalPF(monto, t.tna, dias, t.renueva)} : null; }).filter(Boolean).sort((a,b)=>b.fin-a.fin);
+      const bna = L.find(x=>/NACION ARGENTINA/i.test(x.b.entidad));
+      if(L[0]) O.push({nom:"Plazo fijo · mejor tasa", det:`${nomBanco(L[0].b.entidad)}${L[0].renueva?" · renovando cada 30 días":""}`, tna:L[0].tna, fin:L[0].fin});
+      if(bna && bna!==L[0]) O.push({nom:"Plazo fijo · Banco Nación", det:`de referencia${bna.renueva?" · renovando cada 30 días":""}`, tna:bna.tna, fin:bna.fin});
+    }
+  }
+  // LECAP
+  if(D.tf && D.tf.length){
+    const tol = Math.max(7, dias*0.2);
+    const cerca = D.tf.filter(p => Math.abs(p.dias-dias) <= tol).sort((a,b)=>Math.abs(a.dias-dias)-Math.abs(b.dias-dias))[0];
+    if(cerca) O.push({nom:`${cerca.clase} ${cerca.s}`, det:`vence el ${fd(cerca.venc)}, en ${cerca.dias} días · tasa fija`, tna:cerca.tna, tea:cerca.tirea, fin:monto*Math.pow(1+cerca.tirea/100, dias/365)});
+    else if(D.ftf && dias >= D.tf[0].dias*0.7) { const t = D.ftf(dias); O.push({nom:"LECAP (curva de tasa fija)", det:`ninguna vence cerca de ${dias} días: tasa estimada por la curva`, tea:t, fin:monto*Math.pow(1+t/100, dias/365)}); }
+    else O.push({nom:"LECAP", det:`la más corta (${D.tf[0].s}) vence en ${D.tf[0].dias} días`, na:true});
+  }
+  // FCI money market
+  if(D.fci && D.fci.length){
+    const t = mediana(D.fci.map(x=>x.tna));
+    O.push({nom:"FCI money market", det:"mediana de los 10 más grandes · rescate inmediato", tna:t, fin:monto*Math.pow(1+t/100/365, dias)});
+  }
+  return O;
+}
+
+function pintar(){
+  const {monto, dias} = estado;
+  const inf = D.rem ? (Math.pow(1+D.rem.valor/100, dias/365)-1)*100 : null;
+  $("#infl").innerHTML = inf!=null
+    ? `Inflación esperada para ${dias} días: <b>${fmt(inf,1)}%</b> (REM del BCRA: ${fmt(D.rem.valor,1)}% a 12 meses). Para no perder contra la inflación tendrías que terminar con <b>${pesos(monto*(1+inf/100))}</b>.`
+    : "Inflación esperada: sin dato del REM por ahora.";
+  $("#dolar").innerHTML = D.mep
+    ? `<b>¿Y si te dolarizás?</b> Con el dólar MEP de hoy (${dol(D.mep)}) comprás <b>US$ ${fmt(monto/D.mep,0)}</b>. En cada alternativa te mostramos hasta dónde puede subir el dólar: <b>si en ${dias} días el MEP supera ese valor, te hubiera convenido dolarizarte</b>.`
+    : "";
+  const O = opciones(), val = O.filter(o=>!o.na).sort((a,b)=>b.fin-a.fin), na = O.filter(o=>o.na);
+  if(!val.length){ $("#res").innerHTML = `<div class="vacio">Sin tasas disponibles por ahora.</div>`; return; }
+  const maxG = Math.max(...val.map(o=>o.fin-monto), 1);
+  $("#res").innerHTML = [...val, ...na].map((o,i) => {
+    if(o.na) return `<div class="ps-op na"><div class="nom">${o.nom}<span class="det">${o.det}</span></div><div class="tasa">—</div><div class="fin"><b>—</b></div></div>`;
+    const gan = o.fin-monto, real = inf!=null ? ((o.fin/monto)/(1+inf/100)-1)*100 : null;
+    const tna = o.tna ?? tnaDeTea(o.tea), teaV = o.tea ?? tea(o.tna);
+    const tag = (i===0 ? `<span class="ps-tag top">MÁS RINDE</span>` : "") + (real==null ? "" : real>=0 ? `<span class="ps-tag gana">le gana a la inflación esperada</span>` : `<span class="ps-tag pierde">pierde contra la inflación esperada</span>`);
+    return `<div class="ps-op${i===0?" mejor":""}"><div class="nom">${o.nom}${tag}<span class="det">${o.det}</span></div>
+      <div class="tasa">TNA <b>${fmt(tna,1)}%</b> · TEA ${fmt(teaV,1)}%</div>
+      <div class="fin"><b>${pesos(o.fin)}</b><small class="up">+ ${pesos(gan)}</small>${real!=null?`<small class="${real>=0?"up":"down"}">${real>=0?"+":""}${fmt(real,2)}% real esperado</small>`:""}</div>
+      ${empate(o.fin/monto)}
+      <div class="barra"><i class="${real!=null&&real<0?"pierde":""}" style="width:${Math.max(3, gan/maxG*100)}%"></i></div></div>`;
+  }).join("");
+  tablaPF();
+  grafico();
+}
+
+// dólar de empate: cuánto puede subir el dólar hasta que convenga haberse dolarizado
+function empate(g){
+  if(!D.mep) return "";
+  return `<div class="emp">💵 Perdés contra el dólar si en ${estado.dias} días el MEP supera los <b>${pesos(D.mep*g)}</b> (una suba de más del ${fmt((g-1)*100,1)}%).</div>`;
+}
+
+// ---------- gráfico: tasa según el plazo
+function grafico(){
+  const svg = $("#svg-curva"), tip = $("#tip-curva"), monto = estado.monto || 1e6;
+  const S = [];
+  if(D.tf && D.tf.length) S.push({nom:"LECAP / BONCAP", col:"#2fbf71", pts:D.tf.filter(p=>p.dias<=400).map(p=>({x:p.dias, y:p.tna, t:`${p.s} · vence ${fd(p.venc)}`}))});
+  if(D.cau && D.cau.length) S.push({nom:"Caución", col:"#d6a84b", pts:D.cau.filter(c=>c.monto>=50e6 && c.dias<=400).map(c=>({x:c.dias, y:c.tna, t:`Caución a ${c.dias} días`}))});
+  if(D.pf && D.pf.length) S.push({nom:"Plazo fijo (mejor banco)", col:"#74acdf", pts:[30,60,90,120,180,270,365].map(d => { const L = D.pf.map(b=>({b, t:tasaPF(b,d,monto)})).filter(x=>x.t && !x.t.renueva).sort((a,b)=>b.t.tna-a.t.tna)[0]; return L ? {x:d, y:L.t.tna, t:`${nomBanco(L.b.entidad)} a ${d} días`} : null; }).filter(Boolean)});
+  const fciT = D.fci && D.fci.length ? mediana(D.fci.map(x=>x.tna)) : null;
+  const todos = [...S.flatMap(s=>s.pts)]; if(fciT!=null) todos.push({x:1,y:fciT},{x:400,y:fciT});
+  if(!todos.length){ svg.innerHTML = `<text x="500" y="190" text-anchor="middle" fill="var(--mut)" font-size="14">Sin datos</text>`; return; }
+  const W=1000,H=380,pl=48,pr=16,pt=14,pb=40, xmax = Math.min(400, Math.ceil(Math.max(...todos.map(p=>p.x))/30)*30 + 10);
+  const ys = todos.map(p=>p.y), y0 = Math.floor(Math.min(...ys)-1), y1 = Math.ceil(Math.max(...ys)+1);
+  const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (1-(v-y0)/(y1-y0))*(H-pt-pb), paso = (y1-y0)>16?4:(y1-y0)>8?2:1;
+  let g = "";
+  for(let v=Math.ceil(y0/paso)*paso; v<=y1; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${v}%</text>`;
+  for(const v of [30,60,90,180,270,365]) if(v<=xmax) g += `<text x="${X(v)}" y="${H-pb+18}" font-size="12" text-anchor="middle" fill="var(--mut)">${v}</text>`;
+  g += `<text x="${(pl+W-pr)/2}" y="${H-4}" font-size="12" text-anchor="middle" fill="var(--mut)">Días</text>`;
+  g += `<line x1="${X(estado.dias)}" x2="${X(estado.dias)}" y1="${pt}" y2="${H-pb}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/>`;
+  if(fciT!=null) g += `<line x1="${X(1)}" x2="${X(xmax)}" y1="${Y(fciT)}" y2="${Y(fciT)}" stroke="#b48cf2" stroke-width="2" opacity=".75"/>`;
+  const PT = []; const punto = (p,col,nom) => { PT.push({...p, nom}); g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5.5" fill="${col}" stroke="var(--panel)" stroke-width="2" data-i="${PT.length-1}"/>`; };
+  S.forEach(s => { const P=[...s.pts].sort((a,b)=>a.x-b.x); if(P.length>1) g += `<path d="${P.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+","+Y(p.y).toFixed(1)).join("")}" fill="none" stroke="${s.col}" stroke-width="1.6" opacity=".45"/>`; P.forEach(p => punto(p, s.col, s.nom)); });
+  svg.innerHTML = g;
+  $("#ley-curva").innerHTML = S.map(s=>`<span><i style="background:${s.col}"></i>${s.nom}</span>`).join("")
+    + (fciT!=null ? `<span><i style="background:#b48cf2"></i>FCI money market</span>` : "")
+    + `<span><i class="lin" style="border-color:var(--acc)"></i>Plazo elegido</span>`;
+  svg.onmousemove = e => { const c = e.target.closest("circle"); if(!c){ tip.style.display="none"; return; } const p = PT[+c.dataset.i], r = svg.getBoundingClientRect();
+    tip.innerHTML = `<b>${p.nom}</b><br>${p.t||""}<br>${p.x} días · TNA ${fmt(p.y,2)}%`; tip.style.display="block";
+    tip.style.left = Math.min(r.width-tip.offsetWidth-4, X(p.x)/W*r.width+12)+"px"; tip.style.top = Math.max(0, Y(p.y)/H*r.height-tip.offsetHeight-8)+"px"; };
+  svg.onmouseleave = () => tip.style.display = "none";
+}
+
+let PF_TODOS = false;
+function tablaPF(){
+  const {monto, dias} = estado, box = $("#t-pf");
+  if(!D.pf || !D.pf.length){ box.innerHTML = `<div class="vacio">Sin datos de plazo fijo por ahora.</div>`; return; }
+  const d = Math.max(30, dias);
+  $("#d-pf").textContent = `Tasa nominal anual para ${d} días y ${pesos(monto)} · BCRA vía ArgentinaDatos` + (dias<30 ? " (el mínimo es 30 días)" : "")
+    + (D.copiaPF ? ` · copia del ${dd(D.copiaPF.slice(0,10))}` : "");
+  const L = D.pf.map(b => { const t = tasaPF(b, d, monto); return t ? {b, ...t, fin:finalPF(monto, t.tna, d, t.renueva)} : null; }).filter(Boolean).sort((a,b)=>b.tna-a.tna);
+  const ver = PF_TODOS ? L : L.slice(0,10);
+  box.innerHTML = `<table><thead><tr><th>Banco</th><th>TNA</th><th>TEA</th><th>Al final</th></tr></thead><tbody>${ver.map((x,i)=>
+    `<tr${i===0?' class="sel"':""}><td>${nomBanco(x.b.entidad)}${x.renueva?' <small class="flat">· tasa a 30 días</small>':""}</td><td><b>${fmt(x.tna,2)}%</b></td><td>${fmt(tea(x.tna),1)}%</td><td>${pesos(x.fin)}</td></tr>`).join("")}</tbody></table>`
+    + (L.length>10 ? `<button class="mas" id="pf-mas">${PF_TODOS?"Ver menos":"Ver los "+L.length+" bancos"}</button>` : "");
+  const b = $("#pf-mas"); if(b) b.onclick = () => { PF_TODOS = !PF_TODOS; tablaPF(); };
+}
+
+function tablas(){
+  $("#t-lecap").innerHTML = D.tf && D.tf.length ? `<table><thead><tr><th>Especie</th><th>Vence</th><th>Días</th><th>Precio</th><th>TNA</th><th>TEM</th><th>TIREA</th></tr></thead><tbody>${D.tf.map(p=>
+    `<tr><td><b>${p.s}</b> <small class="flat">${p.clase}</small></td><td>${fd(p.venc)}</td><td>${p.dias}</td><td>${fmt(p.precio,3)}</td><td>${fmt(p.tna,1)}%</td><td>${fmt(p.tem_m,2)}%</td><td><b>${fmt(p.tirea,1)}%</b></td></tr>`).join("")}</tbody></table>` : `<div class="vacio">Sin precios de LECAPs por ahora.</div>`;
+  $("#t-cau").innerHTML = D.cau && D.cau.length ? `<table><thead><tr><th>Plazo</th><th>TNA promedio</th><th>TEA</th><th>Monto operado</th></tr></thead><tbody>${D.cau.map(c=>
+    `<tr><td>${c.dias} ${c.dias===1?"día":"días"}</td><td><b>${fmt(c.tna,2)}%</b></td><td>${fmt(tea(c.tna),1)}%</td><td>$ ${fmt(c.monto/1e6,0)} M</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">Sin cauciones operadas por ahora.</div>`;
+  if(D.copiaFCI) $("#c-fci .desc").textContent = `Los 10 fondos más grandes · rendimiento del último día, anualizado · copia del ${dd(D.copiaFCI.slice(0,10))}`;
+  $("#t-fci").innerHTML = D.fci && D.fci.length ? `<table><thead><tr><th>Fondo</th><th>TNA</th><th>Patrimonio</th></tr></thead><tbody>${D.fci.map(f=>
+    `<tr><td>${f.fondo}</td><td><b>${fmt(f.tna,1)}%</b></td><td>$ ${fmt(f.patrimonio/1e9,0)} mil M</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">Sin datos de FCI por ahora.</div>`;
+}
+
+// ---------- entradas
+const numDe = s => +String(s).replace(/\D/g,"") || 0;
+$("#monto").addEventListener("input", e => { const n = numDe(e.target.value); e.target.value = n ? n.toLocaleString("es-AR") : ""; estado.monto = n || 0; if(n) pintar(); });
+$("#plazos").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#plazos button").forEach(x=>x.classList.toggle("on", x===b)); $("#dias").value = ""; estado.dias = +b.dataset.d; pintar(); });
+$("#dias").addEventListener("input", e => { const n = Math.min(730, numDe(e.target.value)); if(!n) return;
+  document.querySelectorAll("#plazos button").forEach(x=>x.classList.remove("on")); estado.dias = n; pintar(); });
+
+(async () => {
+  const pasos = [lecaps(), cauciones(), plazoFijo(), fci(), inflacion()].map(p => p.catch(e => console.log(e)));
+  // se va pintando a medida que llegan los datos
+  pasos.forEach(p => p.then(() => { try{ pintar(); tablas(); }catch(e){ console.log(e); } }));
+  await Promise.all(pasos);   // el estado del cierre de arriba lo maneja el script común del sitio
+})();
+
+})();
+</script>
+<script src="/nav.js"></script>
+<!-- Fiestas: se activa solo del 15/12 al 6/1 y después desaparece -->
+<style>
+.acab .fiestas-nieve{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.acab .fiestas-luces{position:absolute;left:0;right:0;top:0;height:14px;pointer-events:none;z-index:0;display:flex;justify-content:space-around;padding:0 18px}
+.acab .fiestas-luces i{width:6px;height:6px;border-radius:50%;margin-top:4px;opacity:.9;animation:fiestaLuz 2.4s ease-in-out infinite}
+.acab .fiestas-luces i:nth-child(3n+1){background:#74acdf;box-shadow:0 0 6px #74acdf}
+.acab .fiestas-luces i:nth-child(3n+2){background:#fff;box-shadow:0 0 6px #fff;animation-delay:.8s}
+.acab .fiestas-luces i:nth-child(3n){background:#d6a84b;box-shadow:0 0 6px #d6a84b;animation-delay:1.6s}
+.acab-h .t-k .fiestas-msg{color:#d6a84b}
+.acab-h .fiestas-p{position:relative;display:inline-block}
+.acab-h .fiestas-gorro{position:absolute;left:-.18em;top:-.40em;width:.9em;height:auto;transform:rotate(-22deg);transform-origin:50% 90%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+@keyframes fiestaLuz{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.acab .fiestas-luces i{animation:none}}
+</style>
+<script>(function(){
+  const h = new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}), md = h.slice(5);
+  if(!(md >= "12-15" || md <= "01-06")) return;               // fuera de las fiestas no hace nada
+  const cab = document.querySelector(".acab"), k = document.querySelector(".acab-h .t-k"); if(!cab) return;
+  // saludo junto a "Mercado Argy" (no cambia la altura del banner)
+  const msg = md >= "12-15" && md <= "12-26" ? "¡Feliz Navidad! 🎄" : "¡Feliz " + (md >= "12-27" ? +h.slice(0,4)+1 : h.slice(0,4)) + "! 🥂";
+  if(k) k.insertAdjacentHTML("beforeend", ` · <span class="fiestas-msg">${msg}</span>`);
+  // gorrito de Papá Noel sobre la "P" de PANEL (solo hasta el 26/12)
+  const t = document.querySelector(".acab-h .t-m");
+  if(t && md >= "12-15" && md <= "12-26" && /^P/.test(t.textContent))
+    t.innerHTML = `<span class="fiestas-p">P<svg class="fiestas-gorro" viewBox="0 0 64 56" aria-hidden="true">
+      <path d="M8 44 C14 22 30 6 46 8 C54 9 58 16 57 24 C52 18 46 17 42 20 C40 28 44 36 50 42 Z" fill="#d42f2f"/>
+      <path d="M46 8 C54 9 58 16 57 24 C52 18 46 17 42 20 C42 14 43 10 46 8 Z" fill="#a91f22"/>
+      <circle cx="57" cy="26" r="6" fill="#f4f4f4"/>
+      <rect x="4" y="40" width="50" height="11" rx="5.5" fill="#f4f4f4"/></svg></span>` + t.textContent.slice(1);
+  // guirnalda de lucecitas arriba (celeste, blanco y dorado)
+  const n = Math.max(12, Math.min(40, Math.round(innerWidth / 45)));
+  cab.insertAdjacentHTML("afterbegin", `<div class="fiestas-luces">${"<i></i>".repeat(n)}</div>`);
+  // nieve suave, solo dentro del banner
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"); c.className = "fiestas-nieve"; cab.prepend(c);
+  const x = c.getContext("2d"); let W, H, copos = [];
+  const medir = () => { const r = cab.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0);
+    copos = Array.from({length: Math.round(W/22)}, () => ({x: Math.random()*W, y: Math.random()*H, r: .8 + Math.random()*1.8, v: .15 + Math.random()*.35, f: Math.random()*6.28})); };
+  medir(); addEventListener("resize", medir);
+  (function paso(){ x.clearRect(0,0,W,H); x.fillStyle = "rgba(255,255,255,.55)";
+    for(const p of copos){ p.y += p.v; p.f += .01; p.x += Math.sin(p.f)*.2; if(p.y > H+3){ p.y = -3; p.x = Math.random()*W; } x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); }
+    if(!document.hidden) requestAnimationFrame(paso); else setTimeout(paso, 500); })();
+})();</script>
+
+<style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
+section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(--cabh,140px) + 10px)}</style>
+<script>(function(){ const cab=document.querySelector(".acab"); if(!cab) return; const f=()=>{ const n=document.getElementById("bnav"), r=document.documentElement.style; r.setProperty("--navh",(n?n.offsetHeight:0)+"px"); r.setProperty("--cabh",cab.offsetHeight+"px"); }; f(); setTimeout(f,600); addEventListener("resize",f); addEventListener("load",f); })();</script>
+<script>(function(){
+ // Estado del cierre (mismo criterio que Dólar MEP): último precio informado por BYMA
+ const RAW="https://raw.githubusercontent.com/brandoniagustin/dolar-mep-ccl/";
+ const pill=document.getElementById("cab-pill"), pt=document.getElementById("cab-pilltxt"), tick=document.getElementById("cab-tick");
+ const hoyBA=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"});
+ const dm=f=>f.slice(8,10)+"/"+f.slice(5,7), dmy=f=>dm(f)+"/"+f.slice(0,4);
+ async function estado(){
+  let h=null, st=null;
+  try{ h=await fetch(RAW+"datos/intradia/hoy.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  try{ st=await fetch("/dolar-mep-ccl/data/status.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  const pts=(h&&Array.isArray(h.puntos))?h.puntos:[];
+  const hora=pts.map(p=>p.hora||"").filter(x=>/^\d{1,2}:\d{2}/.test(x)).sort().pop();
+  if(h&&h.fecha===hoyBA()&&pts.length){
+   const ahora=new Date().toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}).slice(0,5);
+   const vivo=ahora>="10:30"&&ahora<="17:25";
+   pill.className="cab-pill"+(vivo?" vivo":""); pt.textContent=vivo?"DEMORA ~20 MIN · BYMA":"CIERRE "+dmy(h.fecha);
+   tick.textContent=dm(h.fecha)+" "+(hora||"");
+  } else {
+   const f=(h&&h.fecha)||(st&&st.ultimaRueda)||"";
+   if(!f){ pt.textContent="SIN DATOS"; return; }
+   pill.className="cab-pill"; pt.textContent="CIERRE "+dmy(f);
+   if(h&&h.fecha===f&&hora) tick.textContent=dm(f)+" "+hora;
+   else if(st&&st.actualizado){ const d=new Date(st.actualizado); tick.textContent=d.toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}); }
+  }
+ }
+ estado(); setInterval(estado,120000);
+})();</script>
+<style>/* --- celular --- */
+@media (max-width:700px){
+ main>*,.card,section,.grid2c>*,.grid>*,.kpis>*{min-width:0}
+ .acab-der{max-width:100%;padding:0 10px;box-sizing:border-box;white-space:normal}
+ .graf{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .graf>svg{min-width:600px}
+ code,.feed{word-break:break-all;white-space:normal}
+ div:has(> table),details:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .stats{flex-wrap:wrap;gap:8px 18px!important}
+}
+.acab--min .acab-h .t-k,.acab--min .acab-h .t-s,.acab--min .acab-bandera,.acab--min .leyenda-autor,.acab--min .acab-der,.acab--min .acab-izq{display:none!important}
+.acab--min .acab-h .t-m{font-size:20px!important}
+.acab--min{padding-top:6px!important;padding-bottom:6px!important}
+</style>
+<script>(function(){ // en el celular, al bajar, el título fijo se achica
+ const a=document.querySelector(".acab"); if(!a) return; let min=false, pend=false;
+ const chk=()=>{ pend=false; const m=innerWidth<=700 && (min ? scrollY>10 : scrollY>80); if(m===min) return;
+  const h0=a.offsetHeight; min=m; a.classList.toggle("acab--min",m); a.style.marginBottom=m?(h0-a.offsetHeight)+"px":"";
+  document.documentElement.style.setProperty("--cabh",a.offsetHeight+"px"); };
+ addEventListener("scroll",()=>{ if(!pend){ pend=true; requestAnimationFrame(chk); } },{passive:true}); addEventListener("resize",chk); chk();
+})();</script>
+</body>
+</html>
