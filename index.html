@@ -210,6 +210,13 @@ main.ps{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ps-graf{position:relative} .ps-graf svg{width:100%;height:auto;display:block}
 .ps-tip{position:absolute;display:none;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .ps-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut)} .ps-ley span{display:inline-flex;align-items:center;gap:6px} .ps-ley i{width:12px;height:12px;border-radius:50%;display:inline-block} .ps-ley i.lin{height:0;width:18px;border-radius:0;border-top:2px dashed}
+
+.ps-campo-banco{flex:0 1 320px;min-width:0} .ps-sel{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:600 15px system-ui,sans-serif;padding:10px 12px;text-transform:none;letter-spacing:0}
+.ps-banco{background:rgba(230,237,243,.05);border-color:rgba(230,237,243,.22)} .ps-banco .up{color:var(--up)}
+.ps-tag.tuyo{background:rgba(230,237,243,.14);color:var(--txt)}
+.ps-op.tuyo{border-color:rgba(230,237,243,.45)} .ps-op.mejor.tuyo{border-color:var(--acc)}
+.ps-op .fin small.vs{opacity:.85}
+.ps-tabla tr.tuyo td{background:rgba(230,237,243,.07)} .ps-tabla tr.tuyo td:first-child{box-shadow:inset 3px 0 0 var(--txt)}
 </style>
 </head>
 <body>
@@ -228,9 +235,11 @@ main.ps{grid-template-columns:repeat(2,minmax(0,1fr))}
         <div class="ps-chips" id="plazos"><button data-d="7">7 días</button><button data-d="14">14 días</button><button data-d="30" class="on">30 días</button><button data-d="60">60 días</button><button data-d="90">90 días</button><button data-d="180">6 meses</button><button data-d="365">1 año</button>
           <label class="ps-otro">otro: <input id="dias" inputmode="numeric" autocomplete="off" placeholder="días"></label></div>
       </div>
+      <label class="ps-campo ps-campo-banco"><span>Tu banco</span><select id="banco" class="ps-sel"><option value="">Elegí tu banco…</option></select></label>
     </div>
     <div id="infl" class="ps-infl"></div>
     <div id="dolar" class="ps-infl ps-dolar"></div>
+    <div id="tubanco" class="ps-infl ps-banco" hidden></div>
     <div id="res" class="ps-res"><div class="vacio">Cargando tasas…</div></div>
     <p class="ps-nota">Montos brutos: no incluyen comisiones del broker, derechos de mercado ni impuestos. La caución y el FCI suponen que la tasa de hoy se mantiene durante todo el plazo; la LECAP y el plazo fijo tienen la tasa fija desde el inicio.</p>
   </section>
@@ -271,6 +280,7 @@ main.ps{grid-template-columns:repeat(2,minmax(0,1fr))}
     <ul class="ps-como">
       <li><b>Caución:</b> si hay una caución de BYMA con un plazo parecido al elegido, se usa su tasa promedio del día; si no, la caución más corta renovada todos los días a la tasa de hoy.</li>
       <li><b>Plazo fijo:</b> la tasa que informa cada banco al BCRA para ese plazo y monto. Si el banco solo informa la de 30 días, se supone que se renueva cada 30 días. Mínimo 30 días.</li>
+      <li><b>Tu banco:</b> si lo elegís, comparamos cada alternativa contra el plazo fijo de tu banco (la tasa que informa al BCRA; algunos bancos pagan otra tasa a sus clientes por home banking). Queda guardado en este dispositivo para la próxima vez.</li>
       <li><b>LECAP / BONCAP:</b> la letra que vence más cerca del plazo elegido; si ninguna vence cerca, la curva de tasa fija estimada para ese plazo (el mismo cálculo que la solapa Bonos).</li>
       <li><b>FCI money market:</b> la mediana de los 10 fondos más grandes en pesos, con el rendimiento del último día anualizado. Rescate inmediato, pero la tasa cambia todos los días.</li>
       <li><b>Contra el dólar:</b> para cada alternativa se calcula hasta qué valor puede subir el dólar MEP durante el plazo: si al final lo supera, comprar dólares hoy hubiera rendido más que quedarse en pesos. El MEP de hoy sale del AL30 contra el AL30D en BYMA.</li>
@@ -390,7 +400,8 @@ async function inflacion(){
 }
 
 // ---------- el comparador
-const estado = { monto:1000000, dias:30 };
+const estado = { monto:1000000, dias:30, banco:(()=>{ try{ return localStorage.getItem("pesos_banco")||""; }catch(e){ return ""; } })() };
+const miBanco = () => estado.banco && D.pf ? D.pf.find(b => b.entidad===estado.banco) : null;
 function mediana(a){ const s=[...a].sort((x,y)=>x-y), n=s.length; return n ? (n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2) : null; }
 
 function tasaPF(banco, dias, monto){
@@ -421,8 +432,10 @@ function opciones(){
     else {
       const L = D.pf.map(b => { const t = tasaPF(b, dias, monto); return t ? {b, ...t, fin:finalPF(monto, t.tna, dias, t.renueva)} : null; }).filter(Boolean).sort((a,b)=>b.fin-a.fin);
       const bna = L.find(x=>/NACION ARGENTINA/i.test(x.b.entidad));
-      if(L[0]) O.push({nom:"Plazo fijo · mejor tasa", det:`${nomBanco(L[0].b.entidad)}${L[0].renueva?" · renovando cada 30 días":""}`, tna:L[0].tna, fin:L[0].fin});
-      if(bna && bna!==L[0]) O.push({nom:"Plazo fijo · Banco Nación", det:`de referencia${bna.renueva?" · renovando cada 30 días":""}`, tna:bna.tna, fin:bna.fin});
+      const mio = L.find(x => x.b.entidad===estado.banco);
+      if(L[0]) O.push({nom:"Plazo fijo · mejor tasa", det:`${nomBanco(L[0].b.entidad)}${L[0].renueva?" · renovando cada 30 días":""}`, tna:L[0].tna, fin:L[0].fin, tuyo:mio===L[0]});
+      if(mio && mio!==L[0]) O.push({nom:`Plazo fijo · ${nomBanco(mio.b.entidad)}`, det:`tu banco${mio.renueva?" · renovando cada 30 días":""}`, tna:mio.tna, fin:mio.fin, tuyo:true});
+      if(!estado.banco && bna && bna!==L[0]) O.push({nom:"Plazo fijo · Banco Nación", det:`de referencia${bna.renueva?" · renovando cada 30 días":""}`, tna:bna.tna, fin:bna.fin});
     }
   }
   // LECAP
@@ -452,20 +465,32 @@ function pintar(){
     : "";
   const O = opciones(), val = O.filter(o=>!o.na).sort((a,b)=>b.fin-a.fin), na = O.filter(o=>o.na);
   if(!val.length){ $("#res").innerHTML = `<div class="vacio">Sin tasas disponibles por ahora.</div>`; return; }
-  const maxG = Math.max(...val.map(o=>o.fin-monto), 1);
+  const maxG = Math.max(...val.map(o=>o.fin-monto), 1), mio = val.find(o=>o.tuyo);
+  tuBanco(val, mio);
   $("#res").innerHTML = [...val, ...na].map((o,i) => {
     if(o.na) return `<div class="ps-op na"><div class="nom">${o.nom}<span class="det">${o.det}</span></div><div class="tasa">—</div><div class="fin"><b>—</b></div></div>`;
     const gan = o.fin-monto, real = inf!=null ? ((o.fin/monto)/(1+inf/100)-1)*100 : null;
     const tna = o.tna ?? tnaDeTea(o.tea), teaV = o.tea ?? tea(o.tna);
-    const tag = (i===0 ? `<span class="ps-tag top">MÁS RINDE</span>` : "") + (real==null ? "" : real>=0 ? `<span class="ps-tag gana">le gana a la inflación esperada</span>` : `<span class="ps-tag pierde">pierde contra la inflación esperada</span>`);
-    return `<div class="ps-op${i===0?" mejor":""}"><div class="nom">${o.nom}${tag}<span class="det">${o.det}</span></div>
+    const tag = (i===0 ? `<span class="ps-tag top">MÁS RINDE</span>` : "") + (o.tuyo ? `<span class="ps-tag tuyo">TU BANCO</span>` : "") + (real==null ? "" : real>=0 ? `<span class="ps-tag gana">le gana a la inflación esperada</span>` : `<span class="ps-tag pierde">pierde contra la inflación esperada</span>`);
+    return `<div class="ps-op${i===0?" mejor":""}${o.tuyo?" tuyo":""}"><div class="nom">${o.nom}${tag}<span class="det">${o.det}</span></div>
       <div class="tasa">TNA <b>${fmt(tna,1)}%</b> · TEA ${fmt(teaV,1)}%</div>
-      <div class="fin"><b>${pesos(o.fin)}</b><small class="up">+ ${pesos(gan)}</small>${real!=null?`<small class="${real>=0?"up":"down"}">${real>=0?"+":""}${fmt(real,2)}% real esperado</small>`:""}</div>
+      <div class="fin"><b>${pesos(o.fin)}</b><small class="up">+ ${pesos(gan)}</small>${real!=null?`<small class="${real>=0?"up":"down"}">${real>=0?"+":""}${fmt(real,2)}% real esperado</small>`:""}${mio && !o.tuyo ? `<small class="vs ${o.fin>=mio.fin?"up":"down"}">${o.fin>=mio.fin?"+ ":"− "}${pesos(Math.abs(o.fin-mio.fin))} vs tu banco</small>` : ""}</div>
       ${empate(o.fin/monto)}
       <div class="barra"><i class="${real!=null&&real<0?"pierde":""}" style="width:${Math.max(3, gan/maxG*100)}%"></i></div></div>`;
   }).join("");
   tablaPF();
   grafico();
+}
+
+// cuadro "contra tu banco": cuánto más (o menos) rinde la mejor alternativa que el plazo fijo de tu banco
+function tuBanco(val, mio){
+  const box = $("#tubanco"), mb = miBanco(); if(!mb){ box.hidden = true; return; } box.hidden = false;
+  const {monto, dias} = estado, nb = nomBanco(mb.entidad);
+  if(dias < 30){ box.innerHTML = `🏦 <b>Tu banco: ${nb}.</b> El plazo fijo arranca en 30 días; elegí un plazo de 30 días o más para compararlo.`; return; }
+  if(!mio){ box.innerHTML = `🏦 <b>Tu banco: ${nb}.</b> No informó al BCRA una tasa de plazo fijo para ${pesos(monto)} a ${dias} días.`; return; }
+  const top = val[0];
+  if(top===mio || top.fin<=mio.fin){ box.innerHTML = `🏦 <b>Tu banco (${nb}) es lo que más rinde</b> para ${pesos(monto)} a ${dias} días: terminás con <b>${pesos(mio.fin)}</b>.`; return; }
+  box.innerHTML = `🏦 Con el plazo fijo de <b>${nb}</b> terminás con <b>${pesos(mio.fin)}</b>. Con <b>${top.nom}</b> tendrías <b class="up">${pesos(top.fin-mio.fin)} más</b> (${fmt((top.fin/mio.fin-1)*100,2)}% más en ${dias} días).`;
 }
 
 // dólar de empate: cuánto puede subir el dólar hasta que convenga haberse dolarizado
@@ -481,6 +506,7 @@ function grafico(){
   if(D.tf && D.tf.length) S.push({nom:"LECAP / BONCAP", col:"#2fbf71", pts:D.tf.filter(p=>p.dias<=400).map(p=>({x:p.dias, y:p.tna, t:`${p.s} · vence ${fd(p.venc)}`}))});
   if(D.cau && D.cau.length) S.push({nom:"Caución", col:"#d6a84b", pts:D.cau.filter(c=>c.monto>=50e6 && c.dias<=400).map(c=>({x:c.dias, y:c.tna, t:`Caución a ${c.dias} días`}))});
   if(D.pf && D.pf.length) S.push({nom:"Plazo fijo (mejor banco)", col:"#74acdf", pts:[30,60,90,120,180,270,365].map(d => { const L = D.pf.map(b=>({b, t:tasaPF(b,d,monto)})).filter(x=>x.t && !x.t.renueva).sort((a,b)=>b.t.tna-a.t.tna)[0]; return L ? {x:d, y:L.t.tna, t:`${nomBanco(L.b.entidad)} a ${d} días`} : null; }).filter(Boolean)});
+  const mb = miBanco(); if(mb) S.push({nom:`Tu banco (${nomBanco(mb.entidad)})`, col:"#e6edf3", pts:[30,60,90,120,180,270,365].map(d => { const t = tasaPF(mb,d,monto); return t && !t.renueva ? {x:d, y:t.tna, t:`${nomBanco(mb.entidad)} a ${d} días`} : null; }).filter(Boolean)});
   const fciT = D.fci && D.fci.length ? mediana(D.fci.map(x=>x.tna)) : null;
   const todos = [...S.flatMap(s=>s.pts)]; if(fciT!=null) todos.push({x:1,y:fciT},{x:400,y:fciT});
   if(!todos.length){ svg.innerHTML = `<text x="500" y="190" text-anchor="middle" fill="var(--mut)" font-size="14">Sin datos</text>`; return; }
@@ -513,9 +539,10 @@ function tablaPF(){
   $("#d-pf").textContent = `Tasa nominal anual para ${d} días y ${pesos(monto)} · BCRA vía ArgentinaDatos` + (dias<30 ? " (el mínimo es 30 días)" : "")
     + (D.copiaPF ? ` · copia del ${dd(D.copiaPF.slice(0,10))}` : "");
   const L = D.pf.map(b => { const t = tasaPF(b, d, monto); return t ? {b, ...t, fin:finalPF(monto, t.tna, d, t.renueva)} : null; }).filter(Boolean).sort((a,b)=>b.tna-a.tna);
-  const ver = PF_TODOS ? L : L.slice(0,10);
-  box.innerHTML = `<table><thead><tr><th>Banco</th><th>TNA</th><th>TEA</th><th>Al final</th></tr></thead><tbody>${ver.map((x,i)=>
-    `<tr${i===0?' class="sel"':""}><td>${nomBanco(x.b.entidad)}${x.renueva?' <small class="flat">· tasa a 30 días</small>':""}</td><td><b>${fmt(x.tna,2)}%</b></td><td>${fmt(tea(x.tna),1)}%</td><td>${pesos(x.fin)}</td></tr>`).join("")}</tbody></table>`
+  let ver = PF_TODOS ? L : L.slice(0,10); const kMio = L.findIndex(x => x.b.entidad===estado.banco);
+  if(kMio>=10 && !PF_TODOS) ver = [...ver, L[kMio]];
+  box.innerHTML = `<table><thead><tr><th>Banco</th><th>TNA</th><th>TEA</th><th>Al final</th></tr></thead><tbody>${ver.map((x,i)=>{ const k = L.indexOf(x), mio = k===kMio;
+    return `<tr class="${k===0?"sel":""}${mio?" tuyo":""}"><td>${mio && k>=10 && !PF_TODOS ? `<small class="flat">${k+1}°</small> ` : ""}${nomBanco(x.b.entidad)}${mio?' <span class="ps-tag tuyo">TU BANCO</span>':""}${x.renueva?' <small class="flat">· tasa a 30 días</small>':""}</td><td><b>${fmt(x.tna,2)}%</b></td><td>${fmt(tea(x.tna),1)}%</td><td>${pesos(x.fin)}</td></tr>`; }).join("")}</tbody></table>`
     + (L.length>10 ? `<button class="mas" id="pf-mas">${PF_TODOS?"Ver menos":"Ver los "+L.length+" bancos"}</button>` : "");
   const b = $("#pf-mas"); if(b) b.onclick = () => { PF_TODOS = !PF_TODOS; tablaPF(); };
 }
@@ -535,13 +562,19 @@ const numDe = s => +String(s).replace(/\D/g,"") || 0;
 $("#monto").addEventListener("input", e => { const n = numDe(e.target.value); e.target.value = n ? n.toLocaleString("es-AR") : ""; estado.monto = n || 0; if(n) pintar(); });
 $("#plazos").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
   document.querySelectorAll("#plazos button").forEach(x=>x.classList.toggle("on", x===b)); $("#dias").value = ""; estado.dias = +b.dataset.d; pintar(); });
+$("#banco").addEventListener("change", e => { estado.banco = e.target.value; try{ estado.banco ? localStorage.setItem("pesos_banco", estado.banco) : localStorage.removeItem("pesos_banco"); }catch(_){} pintar(); });
+function llenarBancos(){
+  const s = $("#banco"); if(!D.pf || !D.pf.length || s.options.length>1) return;
+  [...D.pf].sort((a,b)=>nomBanco(a.entidad).localeCompare(nomBanco(b.entidad),"es")).forEach(b => s.add(new Option(nomBanco(b.entidad), b.entidad)));
+  if(estado.banco && D.pf.some(b=>b.entidad===estado.banco)) s.value = estado.banco; else estado.banco = "";
+}
 $("#dias").addEventListener("input", e => { const n = Math.min(730, numDe(e.target.value)); if(!n) return;
   document.querySelectorAll("#plazos button").forEach(x=>x.classList.remove("on")); estado.dias = n; pintar(); });
 
 (async () => {
   const pasos = [lecaps(), cauciones(), plazoFijo(), fci(), inflacion()].map(p => p.catch(e => console.log(e)));
   // se va pintando a medida que llegan los datos
-  pasos.forEach(p => p.then(() => { try{ pintar(); tablas(); }catch(e){ console.log(e); } }));
+  pasos.forEach(p => p.then(() => { try{ llenarBancos(); pintar(); tablas(); }catch(e){ console.log(e); } }));
   await Promise.all(pasos);   // el estado del cierre de arriba lo maneja el script común del sitio
 })();
 
