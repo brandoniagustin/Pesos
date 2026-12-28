@@ -376,6 +376,19 @@ async function plazoFijo(){
     const R = await jget("/Podcast/data/plazofijo.json?v="+Date.now());
     D.pf = R && R.datos || []; if(D.pf.length) D.copiaPF = R.actualizado;
   }
+  D.pf = unirBancos(D.pf);
+}
+// ArgentinaDatos junta dos fuentes y algunos bancos vienen dos veces ("BANCO DE COMERCIO S.A." y "Banco de Comercio"):
+// se unen en uno solo, con todas sus tasas y el nombre más corto
+const claveBanco = s => nomBanco(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/\b(sociedad anonima|compania financiera|provincia de|s\.?a\.?u?\.?|de|del|la)\b/g," ").replace(/[^a-z0-9]/g,"");
+function unirBancos(L){
+  if(!Array.isArray(L)) return [];
+  const G = new Map();
+  L.forEach(b => { const k = claveBanco(b.entidad||""); if(!k) return; (G.get(k) || G.set(k, []).get(k)).push(b); });
+  return [...G.values()].map(g => { if(g.length===1) return g[0];
+    const base = [...g].sort((a,b)=>nomBanco(a.entidad).length-nomBanco(b.entidad).length)[0];
+    return {...base, tnaClientes: Math.max(...g.map(b=>b.tnaClientes||0)) || base.tnaClientes, tasas: g.flatMap(b=>b.tasas||[]), alias: g.map(b=>b.entidad)}; });
 }
 
 // ---------- FCI money market (último día contra el anterior)
@@ -414,8 +427,10 @@ function tasaPF(banco, dias, monto){
 }
 const finalPF = (monto, tna, dias, renueva) => renueva ? monto*Math.pow(1+tna/100*30/365, dias/30) : monto*(1+tna/100*dias/365);
 const SIGLAS = new Set(["CMF","BICA","ICBC","BBVA","HSBC","BST","VOII","BNA","BACS","BIND","BHI"]);
-const nomBanco = s => s.replace(/^BANCO\s+(DE\s+LA\s+|DE\s+)?/i,"").replace(/\s+(S\.?A\.?U?\.?|ARGENTINA S\.A\.)$/i,"").replace(/\s+S\.A\.?$/i,"")
+const nomBanco0 = s => s.replace(/^BANCO\s+(DE\s+LA\s+|DE\s+)?/i,"").replace(/\s+(S\.?A\.?U?\.?|ARGENTINA S\.A\.)$/i,"").replace(/\s+S\.A\.?$/i,"").replace(/\s+SOCIEDAD AN[OÓ]NIMA$/i,"")
   .toLowerCase().replace(/(^|\s|\()\S/g, c=>c.toUpperCase()).replace(/\bY\b/g,"y").replace(/\bDe\b/g,"de").replace(/\bDel\b/g,"del").replace(/\bLa\b/g,"la").replace(/\b\w+\b/g, w => SIGLAS.has(w.toUpperCase()) ? w.toUpperCase() : w);
+const NOMBRES = {"Industrial And Commercial Bank Of China (argentina)":"ICBC","Nacion Argentina":"Nación","Credicoop Cooperativo Limitado":"Credicoop","Provincia de Cordoba":"Provincia de Córdoba","Reba Compañia Financiera":"Reba","del Chubut":"Chubut","del Sol":"Del Sol"};
+const nomBanco = s => { const n = nomBanco0(s); return NOMBRES[n] || n; };
 
 function opciones(){
   const {monto, dias} = estado, O = [];
@@ -566,7 +581,8 @@ $("#banco").addEventListener("change", e => { estado.banco = e.target.value; try
 function llenarBancos(){
   const s = $("#banco"); if(!D.pf || !D.pf.length || s.options.length>1) return;
   [...D.pf].sort((a,b)=>nomBanco(a.entidad).localeCompare(nomBanco(b.entidad),"es")).forEach(b => s.add(new Option(nomBanco(b.entidad), b.entidad)));
-  if(estado.banco && D.pf.some(b=>b.entidad===estado.banco)) s.value = estado.banco; else estado.banco = "";
+  const g = estado.banco && D.pf.find(b => b.entidad===estado.banco || (b.alias||[]).includes(estado.banco));   // lo guardado puede ser el otro nombre del mismo banco
+  if(g){ estado.banco = g.entidad; s.value = g.entidad; } else estado.banco = "";
 }
 $("#dias").addEventListener("input", e => { const n = Math.min(730, numDe(e.target.value)); if(!n) return;
   document.querySelectorAll("#plazos button").forEach(x=>x.classList.remove("on")); estado.dias = n; pintar(); });
